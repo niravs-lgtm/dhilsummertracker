@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Summer Grind">
+<meta name="theme-color" content="#1F3A2D">
+<title>Summer Grind Tracker</title>
+<link rel="manifest" href="manifest-dhilan.json">
+<link rel="apple-touch-icon" href="icon-dhilan.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #F4F7F2; color: #1A2B1E; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Space+Mono:wght@400;700&display=swap');
+  :root {
+    --cream: #F4F7F2; --paper: #fff; --ink: #1A2B1E; --forest: #2D6A4F; --fl: #52B788;
+    --lime: #95D5B2; --gold: #C9A227; --goldl: #F2C94C; --purple: #6B4FA0;
+    --orange: #E07B39; --line: #D8E8DC; --dim: #7E97A6; --navy: #1F3A2D;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px; }
+  h1 { font-family: 'Oswald', sans-serif; font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .accent-bar { height: 4px; width: 64px; background: var(--fl); border-radius: 2px; margin: 6px 0 8px; }
+  .sub { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--dim); }
+  .saved-ts { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--forest); }
+  .date-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .nav-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+  .date-label { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 14px; min-width: 130px; text-align: center; }
+  .today-btn { padding: 0 10px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 12px; text-transform: uppercase; cursor: pointer; }
+  .scoreboard { background: var(--navy); border-radius: 12px; padding: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .stat { flex: 1 1 70px; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; min-width: 70px; }
+  .stat-lbl { font-family: 'Oswald', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 3px; }
+  .stat-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
+  .card { background: var(--paper); border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--line); }
+  .section-hdr { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .section-title { font-family: 'Oswald', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .section { margin-bottom: 14px; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; cursor: pointer; margin-bottom: 6px; font-size: 13px; color: var(--ink); transition: all .15s; }
+  .toggle-row.checked-green { border-color: var(--forest); background: #e8f5ee; }
+  .toggle-row.checked-purple { border-color: var(--purple); background: #f0ecf8; }
+  .toggle-row.checked-orange { border-color: var(--orange); background: #fdf1e8; }
+  .chk-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+  .select-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .select-row label { font-size: 13px; }
+  .select-row select { border-radius: 8px; border: 1px solid var(--line); padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 14px; color: var(--ink); background: var(--paper); }
+  .num-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+  .num-row label { font-size: 13px; }
+  .num-row input { width: 76px; text-align: right; border-radius: 8px; border: 1px solid var(--line); padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 14px; color: var(--ink); }
+  .workout-row { margin-bottom: 6px; }
+  .workout-inner { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; flex-wrap: wrap; transition: all .15s; }
+  .workout-inner.done { border-color: var(--orange); background: #fdf1e8; }
+  .workout-chk { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+  .workout-chk.done { background: var(--orange); border-color: var(--orange); }
+  .reps-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .reps-input { width: 56px; text-align: right; border-radius: 6px; border: 1px solid var(--line); padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 13px; }
+  .time-input { width: 68px; text-align: right; border-radius: 6px; border: 1px solid var(--line); padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 13px; }
+  .reps-lbl { font-size: 11px; color: var(--dim); }
+  .protein-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .protein-btn { display: flex; align-items: flex-start; gap: 8px; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; cursor: pointer; transition: all .15s; }
+  .protein-btn.checked { border-color: var(--gold); background: #fbf3dc; }
+  .protein-chk { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--line); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .protein-chk.checked { background: var(--gold); border-color: var(--gold); }
+  .protein-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .protein-detail { font-size: 11px; color: var(--dim); }
+  .weight-box { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; border: 1px solid var(--fl); background: #eaf7f4; }
+  .weight-input { width: 90px; text-align: right; border-radius: 8px; border: 1px solid var(--line); padding: 8px; font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
+  .notes-ta { width: 100%; border-radius: 8px; border: 1px solid var(--line); padding: 8px; font-size: 13px; resize: vertical; font-family: inherit; color: var(--ink); margin-top: 4px; }
+  .save-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .save-btn { background: var(--fl); color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+  .clear-btn { background: transparent; border: none; color: var(--dim); font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .save-msg { font-size: 12px; font-family: 'Space Mono', monospace; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .save-msg.ok { background: #e6f7f3; color: var(--forest); border: 1px solid var(--lime); }
+  .save-msg.err { background: #fdecea; color: #b71c1c; border: 1px solid #f5a8a8; }
+  .section-hdr2 { font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); margin-bottom: 10px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .metric-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .metric-lbl { font-family: 'Oswald', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+  .metric-val { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; }
+  .chart-wrap { background: var(--paper); border-radius: 12px; border: 1px solid var(--line); padding: 12px; margin-bottom: 14px; }
+  .week-list { display: flex; flex-direction: column; gap: 6px; }
+  .week-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; text-align: left; width: 100%; }
+  .week-row.active { border-color: var(--fl); }
+  .week-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fl); flex-shrink: 0; }
+  .week-lbl { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; min-width: 64px; }
+  .week-stats { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); font-family: 'Space Mono', monospace; }
+  .week-pct { font-weight: 700; color: var(--ink); min-width: 32px; text-align: right; }
+  .export-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .export-btn { display: flex; align-items: center; gap: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-family: 'Oswald', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); cursor: pointer; }
+  .export-btn.sec { background: transparent; color: var(--dim); }
+  canvas { max-width: 100%; }
+  .run-fields { display: flex; gap: 10px; flex-wrap: wrap; padding-left: 4px; margin-top: 6px; }
+  .run-field { flex: 1 1 120px; }
+  .run-field label { font-size: 11px; color: var(--dim); display: block; margin-bottom: 4px; }
+  .run-field input { width: 100%; border-radius: 8px; border: 1px solid var(--line); padding: 6px 8px; font-size: 13px; }
+  .weigh-hint { font-size: 11px; color: var(--dim); margin-top: 6px; }
+  .next-weigh { font-size: 11px; color: var(--dim); font-family: 'Space Mono', monospace; margin-bottom: 14px; }
+  .header-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">Loading...</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'dhilan-tracker-v1';
+const WEIGHT_START = '2026-06-26';
+
+const PROTEIN_ITEMS = [
+  {key:'wake',label:'Wake',detail:'Milk or yogurt'},
+  {key:'breakfast',label:'Breakfast',detail:'Eggs or yogurt + granola'},
+  {key:'midmorning',label:'Mid-morning',detail:'Smoothie or trail mix'},
+  {key:'lunch',label:'Lunch',detail:'Lentils, tofu, beans + dairy'},
+  {key:'afternoon',label:'Afternoon',detail:'Hummus, edamame, cheese'},
+  {key:'dinner',label:'Dinner',detail:'Tofu, tempeh or paneer + beans'},
+  {key:'bedtime',label:'Bedtime',detail:'Greek yogurt + almond butter'},
+];
+const WORKOUT_ITEMS = [
+  {key:'pushups',label:'Push-ups'},
+  {key:'situps',label:'Sit-ups'},
+  {key:'squats',label:'Squats'},
+  {key:'lunges',label:'Lunges'},
+  {key:'calfRaises',label:'Calf raises'},
+  {key:'planks',label:'Planks',hasTime:true},
+];
+const HOUR_OPTIONS = [0,0.5,1,1.5,2,2.5,3,3.5,4];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0');}
+function toDateStr(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function todayStr(){return toDateStr(new Date());}
+function fromDateStr(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function fmtLabel(dateStr,opts){return fromDateStr(dateStr).toLocaleDateString('en-US',opts||{weekday:'short',month:'short',day:'numeric'});}
+function isWeightDay(dateStr){
+  const start=fromDateStr(WEIGHT_START),d=fromDateStr(dateStr);
+  const diff=Math.round((d-start)/(864e5));
+  return diff>=0&&diff%5===0;
+}
+function daysToNextWeigh(dateStr){
+  const start=fromDateStr(WEIGHT_START),cur=fromDateStr(dateStr);
+  const diff=Math.round((cur-start)/(864e5));
+  if(diff<0)return Math.abs(diff%5)||5;
+  return (5-diff%5)%5||5;
+}
+function emptyEntry(){
+  const protein={};PROTEIN_ITEMS.forEach(p=>{protein[p.key]=false;});
+  const workoutDone={};WORKOUT_ITEMS.forEach(w=>{workoutDone[w.key]=false;});
+  const workoutReps={};WORKOUT_ITEMS.forEach(w=>{workoutReps[w.key]=0;});
+  const workoutTime={};WORKOUT_ITEMS.forEach(w=>{workoutTime[w.key]='';});
+  return {volleyball:false,mathExtraHelp:false,studyELA:0,studyMath:0,studyWriting:0,
+    running:false,runningDistance:'1 mile',runningTime:'',
+    workoutDone,workoutReps,workoutTime,weight:null,protein,notes:''};
+}
+function totalStudy(e){return(e.studyELA||0)+(e.studyMath||0)+(e.studyWriting||0);}
+function completionPct(e){
+  const parts=[];
+  const pc=Object.values(e.protein||{}).filter(Boolean).length;
+  parts.push(pc/7);
+  const s=totalStudy(e);if(s>0)parts.push(Math.min(s/3,1));
+  if(e.volleyball)parts.push(1);
+  const wc=Object.values(e.workoutDone||{}).filter(Boolean).length;
+  if(wc>0)parts.push(wc/WORKOUT_ITEMS.length);
+  if(e.running)parts.push(1);
+  if(!parts.length)return 0;
+  return Math.round(parts.reduce((a,b)=>a+b,0)/parts.length*100);
+}
+function loadData(){try{const r=localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):{entries:{}};}catch{return{entries:{}};}}
+function saveData(data){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){console.error(e);}}
+function getWeekDates(){const dates=[],now=new Date();for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);dates.push(toDateStr(d));}return dates;}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let state={data:loadData(),selectedDate:todayStr(),saveMsg:'',saveMsgType:'',lastSaved:null};
+if(state.data.lastSaved)state.lastSaved=state.data.lastSaved;
+
+function setState(patch){Object.assign(state,patch);render();}
+function getEntry(){return state.data.entries[state.selectedDate]||emptyEntry();}
+function patchEntry(patch){
+  const e={...getEntry(),...patch};
+  const entries={...state.data.entries,[state.selectedDate]:e};
+  setState({data:{...state.data,entries}});
+}
+function patchWorkout(field,key,val){
+  const e=getEntry();
+  const updated={...e[field],[key]:val};
+  patchEntry({[field]:updated});
+}
+function saveToday(){
+  const now=new Date().toISOString();
+  const next={...state.data,lastSaved:now,entries:{...state.data.entries,[state.selectedDate]:getEntry()}};
+  saveData(next);
+  setState({data:next,lastSaved:now,saveMsg:'✓ Saved',saveMsgType:'ok'});
+  setTimeout(()=>setState({saveMsg:''}),3000);
+}
+function clearToday(){
+  const now=new Date().toISOString();
+  const entries={...state.data.entries,[state.selectedDate]:emptyEntry()};
+  const next={...state.data,lastSaved:now,entries};
+  saveData(next);
+  setState({data:next,lastSaved:now,saveMsg:'Cleared',saveMsgType:'ok'});
+  setTimeout(()=>setState({saveMsg:''}),3000);
+}
+function shiftDate(days){
+  const d=fromDateStr(state.selectedDate);d.setDate(d.getDate()+days);
+  setState({selectedDate:toDateStr(d)});
+}
+
+// ── CSV Export ────────────────────────────────────────────────────────────────
+function buildCsv(dates){
+  const hdrs=['Date','Weight(lbs)','Volleyball','MathExtraHelp','ELA Hrs','Math Hrs','Writing Hrs','Total Study Hrs','Running','Run Distance','Run Time',
+    ...WORKOUT_ITEMS.map(w=>w.label+' Done'),...WORKOUT_ITEMS.map(w=>w.hasTime?w.label+' Sets':w.label+' Reps'),'Plank Time','Protein /7','Completion%','Notes'];
+  const rows=dates.map(date=>{
+    const e=state.data.entries[date]||emptyEntry();
+    const pc=Object.values(e.protein||{}).filter(Boolean).length;
+    const notes=(e.notes||'').replace(/"/g,'""').replace(/\n/g,' ');
+    return[date,e.weight!=null?e.weight:'',e.volleyball?'Yes':'No',e.mathExtraHelp?'Yes':'No',
+      e.studyELA||0,e.studyMath||0,e.studyWriting||0,totalStudy(e),
+      e.running?'Yes':'No',e.running?e.runningDistance:'',e.running?e.runningTime:'',
+      ...WORKOUT_ITEMS.map(w=>(e.workoutDone||{})[w.key]?'Yes':'No'),
+      ...WORKOUT_ITEMS.map(w=>(e.workoutReps||{})[w.key]||0),
+      (e.workoutTime||{}).planks||'',`${pc}/7`,`${completionPct(e)}%`,`"${notes}"`].join(',');
+  });
+  return[hdrs.join(','),...rows].join('\n');
+}
+function downloadCsv(filename,csv){
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+// ── Charts ────────────────────────────────────────────────────────────────────
+function drawBarChart(canvasId,weekData){
+  const c=document.getElementById(canvasId);if(!c)return;
+  const ctx=c.getContext('2d');const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const pad=30,barW=Math.floor((W-pad*2)/weekData.length)-6;
+  const maxH=H-40;
+  weekData.forEach((d,i)=>{
+    const x=pad+i*((W-pad*2)/weekData.length)+3;
+    const bh=Math.max(2,d.completion/100*maxH);
+    const y=H-20-bh;
+    ctx.fillStyle=d.date===state.selectedDate?'#52B788':'rgba(82,183,136,0.55)';
+    ctx.beginPath();ctx.roundRect(x,y,barW,bh,4);ctx.fill();
+    ctx.fillStyle='#7E97A6';ctx.font='10px monospace';ctx.textAlign='center';
+    ctx.fillText(d.label,x+barW/2,H-4);
+  });
+}
+function drawLineChart(canvasId,weightData){
+  const c=document.getElementById(canvasId);if(!c||!weightData.length)return;
+  const ctx=c.getContext('2d');const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  if(weightData.length<2)return;
+  const vals=weightData.map(d=>d.weight);
+  const minV=Math.min(...vals)-1,maxV=Math.max(...vals)+1,range=maxV-minV||1;
+  const pts=weightData.map((d,i)=>({
+    x:30+i*(W-60)/(weightData.length-1),
+    y:H-20-(d.weight-minV)/range*(H-40)
+  }));
+  ctx.strokeStyle='#52B788';ctx.lineWidth=2;ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+  pts.forEach((p,i)=>{
+    ctx.fillStyle='#2D6A4F';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#7E97A6';ctx.font='10px monospace';ctx.textAlign='center';
+    ctx.fillText(weightData[i].label,p.x,H-4);
+  });
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function chk(v){return v?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':'';}
+
+function render(){
+  const e=getEntry();
+  const weekDates=getWeekDates();
+  const weekData=weekDates.map(date=>{
+    const en=state.data.entries[date]||emptyEntry();
+    return{date,label:fmtLabel(date,{weekday:'short'}),completion:completionPct(en),entry:en};
+  });
+  let streak=0;
+  for(let i=weekDates.length-1;i>=0;i--){if(state.data.entries[weekDates[i]])streak++;else break;}
+  const weekVb=weekData.filter(w=>w.entry.volleyball).length;
+  const weekStudy=Math.round(weekData.reduce((s,w)=>s+totalStudy(w.entry),0)*10)/10;
+  const weekWork=weekData.filter(w=>Object.values(w.entry.workoutDone||{}).some(Boolean)).length;
+  const weekRuns=weekData.filter(w=>w.entry.running).length;
+  const protAvg=Math.round(weekData.reduce((s,w)=>s+Object.values(w.entry.protein||{}).filter(Boolean).length,0)/(7*7)*100);
+  const latestW=Object.entries(state.data.entries).filter(([d,en])=>isWeightDay(d)&&en.weight!=null).sort(([a],[b])=>a.localeCompare(b)).map(([,en])=>en.weight).slice(-1)[0];
+  const weightChartData=Object.entries(state.data.entries).filter(([d,en])=>isWeightDay(d)&&en.weight!=null).sort(([a],[b])=>a.localeCompare(b)).map(([d,en])=>({label:fmtLabel(d,{month:'short',day:'numeric'}),weight:en.weight}));
+  const firstW=weightChartData[0]?.weight,lastW=weightChartData.slice(-1)[0]?.weight;
+  const wGain=firstW&&lastW?Math.round((lastW-firstW)*10)/10:null;
+
+  // scoreboard
+  const protCount=Object.values(e.protein||{}).filter(Boolean).length;
+  const hasWorkout=Object.values(e.workoutDone||{}).some(Boolean);
+
+  let html=`
+  <div style="margin-bottom:14px">
+    <h1>Summer Grind Tracker</h1>
+    <div class="accent-bar"></div>
+    <div class="header-row">
+      <span class="sub">Volleyball · fitness · study · fuel</span>
+      ${state.lastSaved?`<span class="saved-ts">✓ ${new Date(state.lastSaved).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span>`:`<span class="sub">No saves yet</span>`}
+    </div>
+  </div>
+
+  <div class="date-nav">
+    <button class="nav-btn" onclick="shiftDate(-1)">‹</button>
+    <div class="date-label">${fmtLabel(state.selectedDate)}</div>
+    <button class="nav-btn" onclick="shiftDate(1)">›</button>
+    ${state.selectedDate!==todayStr()?`<button class="today-btn" onclick="setState({selectedDate:todayStr()})">Today</button>`:''}
+  </div>
+
+  <div class="scoreboard">
+    <div class="stat"><div class="stat-lbl">Volleyball</div><div class="stat-val" style="color:${e.volleyball?'#95D5B2':'#7E97A6'}">${e.volleyball?'✓':'—'}</div></div>
+    <div class="stat"><div class="stat-lbl">Study</div><div class="stat-val" style="color:#95D5B2">${totalStudy(e)}h</div></div>
+    <div class="stat"><div class="stat-lbl">Protein</div><div class="stat-val" style="color:#F2C94C">${protCount}/7</div></div>
+    <div class="stat"><div class="stat-lbl">Workout</div><div class="stat-val" style="color:${hasWorkout?'#95D5B2':'#7E97A6'}">${hasWorkout?'✓':'—'}</div></div>
+    <div class="stat"><div class="stat-lbl">Running</div><div class="stat-val" style="color:${e.running?'#95D5B2':'#7E97A6'}">${e.running?'✓':'—'}</div></div>
+    ${latestW?`<div class="stat"><div class="stat-lbl">Weight</div><div class="stat-val" style="color:#52B788">${latestW}lb</div></div>`:''}
+  </div>
+
+  <div class="card">
+    <!-- Volleyball -->
+    <div class="section">
+      <div class="section-hdr"><span style="color:#2D6A4F">🏐</span><span class="section-title" style="color:#2D6A4F">Volleyball</span></div>
+      <button class="toggle-row ${e.volleyball?'checked-green':''}" onclick="patchEntry({volleyball:!getEntry().volleyball})">
+        <div class="chk-box" style="${e.volleyball?'background:#2D6A4F;border-color:#2D6A4F':''}">${chk(e.volleyball)}</div>
+        Volleyball practice today
+      </button>
+    </div>
+
+    <!-- Study -->
+    <div class="section">
+      <div class="section-hdr"><span style="color:#6B4FA0">📚</span><span class="section-title" style="color:#6B4FA0">Study</span></div>
+      ${HOUR_OPTIONS.map(h=>`<option value="${h}" ${e.studyELA===h?'selected':''}>${h?h+'h':'0'}</option>`).join('')}
+      <div class="select-row"><label>ELA / Reading Comp</label><select onchange="patchEntry({studyELA:parseFloat(this.value)})">${HOUR_OPTIONS.map(h=>`<option value="${h}"${e.studyELA===h?' selected':''}>${h?h+'h':'0'}</option>`).join('')}</select></div>
+      <div class="select-row" style="margin-top:6px"><label>Math</label><select onchange="patchEntry({studyMath:parseFloat(this.value)})">${HOUR_OPTIONS.map(h=>`<option value="${h}"${e.studyMath===h?' selected':''}>${h?h+'h':'0'}</option>`).join('')}</select></div>
+      <div class="select-row" style="margin-top:6px"><label>Writing</label><select onchange="patchEntry({studyWriting:parseFloat(this.value)})">${HOUR_OPTIONS.map(h=>`<option value="${h}"${e.studyWriting===h?' selected':''}>${h?h+'h':'0'}</option>`).join('')}</select></div>
+      <button class="toggle-row ${e.mathExtraHelp?'checked-purple':''}" style="margin-top:8px" onclick="patchEntry({mathExtraHelp:!getEntry().mathExtraHelp})">
+        <div class="chk-box" style="${e.mathExtraHelp?'background:#6B4FA0;border-color:#6B4FA0':''}">${chk(e.mathExtraHelp)}</div>
+        Math extra help session
+      </button>
+    </div>
+
+    <!-- Workout -->
+    <div class="section">
+      <div class="section-hdr"><span style="color:#E07B39">💪</span><span class="section-title" style="color:#E07B39">Bodyweight Workout</span></div>
+      ${WORKOUT_ITEMS.map(w=>{
+        const done=(e.workoutDone||{})[w.key];
+        const reps=(e.workoutReps||{})[w.key]||0;
+        const time=(e.workoutTime||{})[w.key]||'';
+        return`<div class="workout-row">
+          <div class="workout-inner ${done?'done':''}">
+            <div class="workout-chk ${done?'done':''}" onclick="patchWorkout('workoutDone','${w.key}',!getEntry().workoutDone['${w.key}'])">${done?chk(true):''}</div>
+            <span style="font-size:13px;flex:1">${w.label}</span>
+            ${done?`<div class="reps-wrap">
+              <input class="reps-input" type="number" min="0" step="${w.hasTime?1:5}" value="${reps}" onchange="patchWorkout('workoutReps','${w.key}',parseFloat(this.value)||0)">
+              <span class="reps-lbl">${w.hasTime?'sets':'reps'}</span>
+              ${w.hasTime?`<input class="time-input" type="text" value="${esc(time)}" placeholder="e.g. 60s" onchange="patchWorkout('workoutTime','${w.key}',this.value)"><span class="reps-lbl">held</span>`:''}
+            </div>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Running -->
+    <div class="section">
+      <div class="section-hdr"><span style="color:#2D6A4F">🏃</span><span class="section-title" style="color:#2D6A4F">Running</span></div>
+      <button class="toggle-row ${e.running?'checked-green':''}" onclick="patchEntry({running:!getEntry().running})">
+        <div class="chk-box" style="${e.running?'background:#2D6A4F;border-color:#2D6A4F':''}">${chk(e.running)}</div>
+        Ran today
+      </button>
+      ${e.running?`<div class="run-fields">
+        <div class="run-field"><label>Distance</label><input type="text" value="${esc(e.runningDistance)}" placeholder="e.g. 1 mile" onchange="patchEntry({runningDistance:this.value})"></div>
+        <div class="run-field"><label>Time</label><input type="text" value="${esc(e.runningTime)}" placeholder="e.g. 8:42" onchange="patchEntry({runningTime:this.value})"></div>
+      </div>`:''}
+    </div>
+
+    <!-- Protein -->
+    <div class="section">
+      <div class="section-hdr"><span style="color:#C9A227">🥗</span><span class="section-title" style="color:#C9A227">Fuel</span></div>
+      <div class="protein-grid">
+        ${PROTEIN_ITEMS.map(p=>{const checked=(e.protein||{})[p.key];return`
+          <button class="protein-btn ${checked?'checked':''}" onclick="patchEntry({protein:{...getEntry().protein,${p.key}:!getEntry().protein['${p.key}']}})">
+            <div class="protein-chk ${checked?'checked':''}">${checked?chk(true):''}</div>
+            <div><div class="protein-name">${p.label}</div><div class="protein-detail">${p.detail}</div></div>
+          </button>`;}).join('')}
+      </div>
+    </div>
+
+    <!-- Weight -->
+    ${isWeightDay(state.selectedDate)?`
+    <div class="section">
+      <div class="section-hdr"><span style="color:#52B788">⚖️</span><span class="section-title" style="color:#52B788">Weigh-in Day</span></div>
+      <div class="weight-box">
+        <input class="weight-input" type="number" step="0.1" min="0" value="${e.weight||''}" placeholder="e.g. 95" onchange="patchEntry({weight:parseFloat(this.value)||null})">
+        <span style="font-size:14px;color:var(--dim)">lbs</span>
+        ${e.weight?'<span style="font-size:12px;color:var(--forest);font-family:monospace">✓ logged</span>':''}
+      </div>
+      <p class="weigh-hint">Every 5 days — same time, before eating.</p>
+    </div>`:`<div class="next-weigh">⚖️ Next weigh-in in ${daysToNextWeigh(state.selectedDate)} day${daysToNextWeigh(state.selectedDate)!==1?'s':''}</div>`}
+
+    <!-- Notes -->
+    <textarea class="notes-ta" rows="2" placeholder="Notes (optional)" onchange="patchEntry({notes:this.value})">${esc(e.notes||'')}</textarea>
+
+    <div class="save-row">
+      <button class="save-btn" onclick="saveToday()">Save log</button>
+      <button class="clear-btn" onclick="clearToday()">Clear this day</button>
+      ${state.saveMsg?`<span class="save-msg ${state.saveMsgType}">${esc(state.saveMsg)}</span>`:''}
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div>
+    <div class="section-hdr2">This week</div>
+    <div class="metric-grid">
+      <div class="metric-card"><div class="metric-lbl">Streak</div><div class="metric-val">${streak}d</div></div>
+      <div class="metric-card"><div class="metric-lbl">Volleyball</div><div class="metric-val">${weekVb}d</div></div>
+      <div class="metric-card"><div class="metric-lbl">Study hrs</div><div class="metric-val">${weekStudy}</div></div>
+      <div class="metric-card"><div class="metric-lbl">Workouts</div><div class="metric-val">${weekWork}d</div></div>
+      <div class="metric-card"><div class="metric-lbl">Runs</div><div class="metric-val">${weekRuns}d</div></div>
+      <div class="metric-card"><div class="metric-lbl">Fuel</div><div class="metric-val">${protAvg}%</div></div>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="barChart" width="420" height="180" style="width:100%;height:180px"></canvas>
+    </div>
+
+    ${weightChartData.length>1?`
+    <div class="chart-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-family:'Oswald',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)">⚖️ Weight progression</span>
+        ${wGain!==null?`<span style="font-family:monospace;font-size:12px;font-weight:700;color:${wGain>=0?'#2D6A4F':'#E07B39'}">${wGain>=0?'+':''}${wGain} lbs</span>`:''}
+      </div>
+      <canvas id="lineChart" width="420" height="150" style="width:100%;height:150px"></canvas>
+    </div>`:''}
+
+    <div class="week-list">
+      ${weekData.map(w=>`
+        <button class="week-row ${w.date===state.selectedDate?'active':''}" onclick="setState({selectedDate:'${w.date}'})">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="week-dot"></div>
+            <span class="week-lbl">${w.label}</span>
+          </div>
+          <div class="week-stats">
+            ${w.entry.volleyball?'🏐':''}
+            ${w.entry.running&&w.entry.runningTime?`<span>${esc(w.entry.runningTime)}</span>`:(w.entry.running?'🏃':'')}
+            <span>${totalStudy(w.entry)}h</span>
+            <span>${Object.values(w.entry.protein||{}).filter(Boolean).length}/7</span>
+            <span class="week-pct">${w.completion}%</span>
+          </div>
+        </button>`).join('')}
+    </div>
+
+    <div class="export-row">
+      <button class="export-btn" onclick="downloadCsv('dhilan-week.csv',buildCsv(getWeekDates()))">⬇ This week</button>
+      <button class="export-btn sec" onclick="downloadCsv('dhilan-all.csv',buildCsv(Object.keys(state.data.entries).sort()))">⬇ All data</button>
+    </div>
+  </div>`;
+
+  document.getElementById('app').innerHTML=html;
+  requestAnimationFrame(()=>{
+    drawBarChart('barChart',weekData);
+    if(weightChartData.length>1)drawLineChart('lineChart',weightChartData);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
